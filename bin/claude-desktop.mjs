@@ -67,7 +67,10 @@ export async function restartClaudeDesktop() {
     } else {
       await run("pkill", ["-f", "/claude-desktop/claude-desktop"]).catch(() => undefined);
       await sleep(2500);
-      spawn("claude-desktop", [], { detached: true, stdio: "ignore" }).unref();
+      // Own transient unit, so a slimrouter service restart does not take the app down with it.
+      await run("systemd-run", ["--user", "--collect", "--quiet", "claude-desktop"]).catch(() => {
+        spawn("claude-desktop", [], { detached: true, stdio: "ignore" }).unref();
+      });
     }
     return { ok: true, message: "Claude Desktop restarted." };
   } catch (e) {
