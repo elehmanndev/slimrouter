@@ -35,6 +35,19 @@ Claude Desktop can send all its inference through slimrouter (third-party infere
 
 By hand it is **Help → Troubleshooting → Enable Developer Mode**, then **Developer → Configure Third-Party Inference → Gateway**: base URL `http://127.0.0.1:20128` (no `/v1`), auth scheme `bearer`, and a slimrouter key. Desktop lists only models whose id looks like a Claude model, so name combos after one (`claude-opus-5-5`) when they route elsewhere.
 
+### Plugins, skills and marketplaces
+
+slimrouter only sets the inference connection. In third-party mode Claude Desktop does not sign in to claude.ai, so your claude.ai organization's plugins, skills and marketplaces do not come along. Add each marketplace yourself:
+
+1. **Developer → Configure Third-Party Inference**, open the `slimrouter` configuration, **Plugins** section, **Add marketplace**.
+2. Pick **GitHub repo** (`owner/name`), **Git URL** (any HTTPS clone URL, such as a GitLab repository) or **Marketplace URL** (a hosted `marketplace.json`).
+3. For a private repository set the credential to **userGit**, so the app clones with your own git credentials (`gh auth login`, a git credential helper or a stored token). The account must be able to read the repository: the GitHub App your claude.ai organization uses does not count.
+4. **Apply Changes**, then **Save & Restart**. The plugins show under **Customize → Plugins → Discover → Organization**.
+
+Skills that only live in claude.ai (uploaded to the organization library rather than synced from a repository) cannot be added as a marketplace. Download them from claude.ai and add them as your own plugins, or put them in a repository and add that.
+
+Anthropic's catalogs (Cowork plugins, Claude Code plugins and the others) are already offered under **Add marketplace → Curated by Anthropic**.
+
 ## One click setup (Docker)
 
 ```sh
