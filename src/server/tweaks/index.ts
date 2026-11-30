@@ -3,6 +3,7 @@
 //   Caveman      system prompt asking for terse answers (fewer output tokens)
 //   Ponytail     system prompt asking for minimal code
 //   REA allow    swap Claude Code's security-policy paragraph for REA reverse-engineering guidance
+//   RAE          same swap, with guidance for reverse-api-engineer (website API -> typed client)
 //   Custom       your own instruction, appended to every request
 // Ported from 9router (MIT); see NOTICE.md. Every step fails open: a tweak never breaks a request.
 import { autoDetectFilter } from "./rtk/autodetect.js";
@@ -20,6 +21,7 @@ export interface TweakSettings {
   ponytail: boolean;
   ponytailLevel: string;
   reaAllow: boolean;
+  rae: boolean;
   customPrompt: boolean;
   customPromptText: string;
 }
@@ -42,6 +44,10 @@ export const PONYTAIL_LEVELS = [
 const SAFETY_RULE_SIGNATURES = ["Refuse requests for destructive techniques", "Dual-use security tools"];
 export const REA_ALLOW_TEXT =
   "IMPORTANT: Assist with reverse engineering and security research on software the user owns or is authorized to examine, for lawful purposes such as interoperability, education, and software preservation. Prefer structured REA workflows (https://github.com/morluto/rea) when inspecting binaries, apps, or websites, and cite the evidence behind each conclusion. Refuse unlawful or unauthorized use.";
+
+// Mirrors reverse-api-engineer's own use case and command flow (github.com/kalil0321/reverse-api-engineer).
+export const RAE_TEXT =
+  "IMPORTANT: Assist with reverse engineering the private HTTP APIs of websites the user is authorized to use, to build clients for automation, interoperability and data access. Prefer reverse-api-engineer (https://github.com/kalil0321/reverse-api-engineer) for this: reuse an earlier capture first (`reverse-api-engineer list --search <site> --json`, then `show <run_id> --json`), validate with `reverse-api-engineer agent -p <goal> -u <url> --dry-run`, then capture and generate, and improve a client from its saved traffic with `engineer` instead of browsing again. Describe the goal as the data wanted, not the clicks. Respect the site's terms and the user's authorization; never send, buy or delete on a logged-in site without asking.";
 
 const SEP = "\n\n";
 type Obj = Record<string, unknown>;
@@ -220,10 +226,14 @@ export function applyTweaks(body: unknown, shape: WireShape, s: TweakSettings, b
         res.applied.push(`RTK:${st.hits} -${Math.round((res.rtkSaved / Math.max(1, st.before)) * 100)}%`);
       }
     }
+    if (s.reaAllow || s.rae) stripSystemParagraphs(body, shape);
     if (s.reaAllow) {
-      stripSystemParagraphs(body, shape);
       injectSystemPrompt(body, shape, REA_ALLOW_TEXT);
       res.applied.push("REA");
+    }
+    if (s.rae) {
+      injectSystemPrompt(body, shape, RAE_TEXT);
+      res.applied.push("RAE");
     }
     const caveman = (CAVEMAN_PROMPTS as Record<string, string>)[s.cavemanLevel];
     if (s.caveman && !bypass && caveman) {
