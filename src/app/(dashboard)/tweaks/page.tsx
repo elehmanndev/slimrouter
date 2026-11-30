@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { usePoll } from "@/hooks/use-poll";
 import { api } from "@/lib/api";
 
-interface Tweaks { rtk: boolean; caveman: boolean; cavemanLevel: string; ponytail: boolean; ponytailLevel: string; reaAllow: boolean; customPrompt: boolean; customPromptText: string }
+interface Tweaks { rtk: boolean; caveman: boolean; cavemanLevel: string; ponytail: boolean; ponytailLevel: string; reaAllow: boolean; rae: boolean; customPrompt: boolean; customPromptText: string }
 
 const CAVEMAN = [
   { id: "lite", label: "Lite", desc: "Drop filler, keep grammar" },
@@ -119,6 +119,13 @@ export default function TweaksPage() {
             desc="Replaces Claude Code's built-in security-policy paragraph with REA reverse-engineering guidance (authorized, lawful use only) and adds it to requests that carry none."
             checked={t.reaAllow}
             onChange={(v) => void save({ reaAllow: v })}
+          />
+          <Row
+            title="Reverse API engineer"
+            source={<Source href="https://github.com/kalil0321/reverse-api-engineer">kalil0321/reverse-api-engineer</Source>}
+            desc="Same swap of the security-policy paragraph, with guidance to reverse engineer a website's private HTTP API into a typed client using reverse-api-engineer (reuse captures, dry-run, capture, re-engineer from saved traffic)."
+            checked={t.rae}
+            onChange={(v) => void save({ rae: v })}
           />
           <Row
             title="Custom system prompt"

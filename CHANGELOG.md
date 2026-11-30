@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (2026-11-30)
+
+- New tweak **Reverse API engineer**: like REA allow it swaps Claude Code's security-policy paragraph, with guidance to reverse engineer a website's private HTTP API into a typed client using [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer). Off by default; logged as `RAE`.
+
 ## 0.3.0 (2026-11-30)
 
 - **Tweaks page**, toggles applied to every request before it reaches the provider, ported from 9router's token saver (MIT, see `src/server/tweaks/NOTICE.md`): **RTK** compresses tool output (git diff, grep, ls, tree, logs, build output) in tool results, on by default; **Caveman** asks for terse answers (Lite, Full, Ultra and three classical-Chinese levels); **Ponytail** asks for minimal code (Lite, Full, Ultra); **REA allow** swaps Claude Code's security-policy paragraph for REA reverse-engineering guidance; **Custom system prompt**. Works for every wire shape (Anthropic, Chat, Responses, Gemini) and keeps the Claude prompt-cache breakpoint last. `X-Slimrouter-Tweaks: off` (or `X-9Router-Token-Saver: off`) skips the savers for one request. Logs shows the tweaks each request got.

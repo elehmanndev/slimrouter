@@ -9,3 +9,5 @@
   [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
 - The REA allow text mirrors the responsible-use framing of
   [morluto/rea](https://github.com/morluto/rea) (MIT), as 9router does.
+- The RAE text describes the workflow of
+  [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) (MIT).

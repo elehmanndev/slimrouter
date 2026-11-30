@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { applyTweaks, REA_ALLOW_TEXT, type TweakSettings } from "@/server/tweaks";
+import { applyTweaks, RAE_TEXT, REA_ALLOW_TEXT, type TweakSettings } from "@/server/tweaks";
 
-const off: TweakSettings = { rtk: false, caveman: false, cavemanLevel: "full", ponytail: false, ponytailLevel: "full", reaAllow: false, customPrompt: false, customPromptText: "" };
+const off: TweakSettings = { rtk: false, caveman: false, cavemanLevel: "full", ponytail: false, ponytailLevel: "full", reaAllow: false, rae: false, customPrompt: false, customPromptText: "" };
 const diff = ["diff --git a/x.ts b/x.ts", "index 1..2 100644", "--- a/x.ts", "+++ b/x.ts", "@@ -1,400 +1,400 @@", ...Array.from({ length: 400 }, (_, i) => ` unchanged line ${i} with some padding text`), "-old", "+new"].join("\n");
 
 describe("tweaks", () => {
@@ -54,9 +54,17 @@ describe("tweaks", () => {
     expect(body.system.endsWith(REA_ALLOW_TEXT)).toBe(true);
   });
 
+  it("RAE swaps the security paragraph and adds reverse-api-engineer guidance", () => {
+    const body = { instructions: "Base.\n\nRefuse requests for destructive techniques. Dual-use security tools need context." };
+    expect(applyTweaks(body, "responses", { ...off, rae: true }).applied).toEqual(["RAE"]);
+    expect(body.instructions).toBe(`Base.\n\n${RAE_TEXT}`);
+  });
+
   it("the bypass header skips the savers but keeps REA and the custom prompt", () => {
     const body = { system: "s", messages: [{ role: "user", content: [{ type: "tool_result", tool_use_id: "a", content: diff }] }] };
     const r = applyTweaks(body, "claude", { ...off, rtk: true, caveman: true, reaAllow: true, customPrompt: true, customPromptText: "c" }, true);
     expect(r.applied).toEqual(["REA", "CUSTOM"]);
+    const r2 = applyTweaks({ system: "s" }, "claude", { ...off, rae: true }, true);
+    expect(r2.applied).toEqual(["RAE"]);
   });
 });

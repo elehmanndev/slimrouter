@@ -31,10 +31,11 @@ export const settingsSchema = z.object({
       ponytail: z.boolean().default(false),
       ponytailLevel: z.string().default("full"),
       reaAllow: z.boolean().default(false),
+      rae: z.boolean().default(false),
       customPrompt: z.boolean().default(false),
       customPromptText: z.string().max(20000).default(""),
     })
-    .default(() => ({ rtk: true, caveman: false, cavemanLevel: "full", ponytail: false, ponytailLevel: "full", reaAllow: false, customPrompt: false, customPromptText: "" })),
+    .default(() => ({ rtk: true, caveman: false, cavemanLevel: "full", ponytail: false, ponytailLevel: "full", reaAllow: false, rae: false, customPrompt: false, customPromptText: "" })),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
