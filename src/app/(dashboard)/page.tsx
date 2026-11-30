@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { EmptyState, Meter, Stat } from "@/components/app/stat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ProviderLogo } from "@/components/app/provider-logo";
 import { usePoll } from "@/hooks/use-poll";
 import { fmtCountdown, fmtNum, fmtUsd } from "@/lib/format";
 import { isLocked, useNow } from "@/hooks/use-now";
@@ -84,9 +85,12 @@ export default function OverviewPage() {
                 const locked = isLocked(c.data, now);
                 return (
                   <div key={c.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{c.name}</p>
-                      <p className="caption truncate">{c.provider}{c.data.lastError ? ` · ${c.data.lastError}` : ""}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ProviderLogo provider={c.provider} className="size-7 rounded-md" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{c.name}</p>
+                        <p className="caption truncate">{c.provider}{c.data.lastError ? ` · ${c.data.lastError}` : ""}</p>
+                      </div>
                     </div>
                     <Badge variant={!c.isActive ? "secondary" : locked ? "destructive" : "outline"}>{!c.isActive ? "paused" : locked ? "cooling down" : "ready"}</Badge>
                   </div>

@@ -14,7 +14,28 @@ It is a stripped-down rewrite of the ideas in 9router: the same OAuth clients an
 - **Usage and quota panel**: requests, tokens, cache hit rate and the pay-as-you-go value of what you used, per model, account and API key. Live meters for every subscription window with reset countdowns.
 - **API keys** for your clients, hashed at rest, optionally limited to a list of models.
 
-## One click setup
+## On your own computer (no server)
+
+Runs on macOS, Windows and Linux with Node 22 or newer. No Docker, no server: the gateway listens on `127.0.0.1` and only this computer can reach it.
+
+```sh
+npm install -g https://github.com/elehmanndev/slimrouter/releases/latest/download/slimrouter.tgz
+slimrouter                     # opens the dashboard at http://127.0.0.1:20128
+slimrouter service install     # optional: start it at login
+```
+
+Then, in the dashboard: **Providers** to sign in with your Claude, Codex or Antigravity accounts (the OAuth callbacks land on this computer, so there is nothing to copy), and the quota guard is on from the first request. Data lives in `~/Library/Application Support/slimrouter` (macOS), `%APPDATA%\slimrouter` (Windows) or `~/.local/share/slimrouter` (Linux).
+
+## Claude Desktop
+
+Claude Desktop can send all its inference through slimrouter (third-party inference, **Gateway** mode). On the **API keys** page, click **Set up Claude Desktop**:
+
+- **slimrouter on the same computer**: it creates a key, writes the app's configuration as a saved configuration named `slimrouter` (your other saved configurations stay) and restarts the app. On the sign-in screen pick the third-party option.
+- **slimrouter on a server**: it creates the key and gives you a command to run on the computer with Claude Desktop, `npx -y --package https://github.com/elehmanndev/slimrouter/releases/latest/download/slimrouter.tgz slimrouter claude-desktop --url … --key …`. Claude Desktop only accepts `https://`, or `http://` on `127.0.0.1`, so a server needs https in front of it (a reverse proxy or a tunnel).
+
+By hand it is **Help → Troubleshooting → Enable Developer Mode**, then **Developer → Configure Third-Party Inference → Gateway**: base URL `http://127.0.0.1:20128` (no `/v1`), auth scheme `bearer`, and a slimrouter key. Desktop lists only models whose id looks like a Claude model, so name combos after one (`claude-opus-5-5`) when they route elsewhere.
+
+## One click setup (Docker)
 
 ```sh
 git clone https://github.com/elehmanndev/slimrouter.git && cd slimrouter
