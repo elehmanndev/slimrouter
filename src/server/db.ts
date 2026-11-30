@@ -78,7 +78,7 @@ CREATE INDEX IF NOT EXISTS idx_events_ts ON events(id DESC);
 `;
 
 // Columns added after a table first shipped. ALTER only when missing, so old databases upgrade in place.
-const MIGRATIONS: [table: string, column: string, ddl: string][] = [];
+const MIGRATIONS: [table: string, column: string, ddl: string][] = [["usage", "tweaks", "ALTER TABLE usage ADD COLUMN tweaks TEXT"]];
 
 function migrate(d: DatabaseSync) {
   for (const [table, column, ddl] of MIGRATIONS) {

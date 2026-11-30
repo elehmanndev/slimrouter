@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (2026-11-30)
+
+- **Tweaks page**, toggles applied to every request before it reaches the provider, ported from 9router's token saver (MIT, see `src/server/tweaks/NOTICE.md`): **RTK** compresses tool output (git diff, grep, ls, tree, logs, build output) in tool results, on by default; **Caveman** asks for terse answers (Lite, Full, Ultra and three classical-Chinese levels); **Ponytail** asks for minimal code (Lite, Full, Ultra); **REA allow** swaps Claude Code's security-policy paragraph for REA reverse-engineering guidance; **Custom system prompt**. Works for every wire shape (Anthropic, Chat, Responses, Gemini) and keeps the Claude prompt-cache breakpoint last. `X-Slimrouter-Tweaks: off` (or `X-9Router-Token-Saver: off`) skips the savers for one request. Logs shows the tweaks each request got.
+
 ## 0.2.0 (2026-11-30)
 
 - **Run on your own computer.** `npm install -g https://github.com/elehmanndev/slimrouter/releases/latest/download/slimrouter.tgz`, then `slimrouter` (dashboard on 127.0.0.1:20128) and `slimrouter service install` to start at login (launchd, systemd --user or a Windows logon task).

@@ -13,7 +13,7 @@ import { usePoll } from "@/hooks/use-poll";
 import { fmtNum, fmtUsd } from "@/lib/format";
 
 interface EventRow { id: number; ts: string; level: "info" | "warn" | "error"; source: string; message: string; connection_id: string | null }
-interface RequestRow { id: number; ts: string; provider: string; model: string; requested_model: string | null; connection_id: string | null; api_key_id: string | null; endpoint: string | null; status: string; http_status: number | null; prompt_tokens: number; completion_tokens: number; cached_tokens: number; cost: number; duration_ms: number | null; error: string | null }
+interface RequestRow { id: number; ts: string; provider: string; model: string; requested_model: string | null; connection_id: string | null; api_key_id: string | null; endpoint: string | null; status: string; http_status: number | null; prompt_tokens: number; completion_tokens: number; cached_tokens: number; cost: number; duration_ms: number | null; error: string | null; tweaks: string | null }
 interface Named { id: string; name: string }
 
 const time = (iso: string) => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -110,6 +110,12 @@ export default function LogsPage() {
                       <TableCell className="tabular text-right">{r.duration_ms ? `${(r.duration_ms / 1000).toFixed(1)}s` : "–"}</TableCell>
                       <TableCell>{r.status === "ok" ? <Badge variant="outline">ok</Badge> : <Badge variant="destructive">{r.http_status || "err"}</Badge>}</TableCell>
                     </TableRow>
+                    {r.tweaks ? (
+                      <TableRow className="border-t-0">
+                        <TableCell />
+                        <TableCell colSpan={8} className="pt-0 font-mono text-[11px] text-muted-foreground">tweaks: {r.tweaks}</TableCell>
+                      </TableRow>
+                    ) : null}
                     {r.error ? (
                       <TableRow className="border-t-0">
                         <TableCell />

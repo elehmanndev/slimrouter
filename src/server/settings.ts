@@ -22,6 +22,19 @@ export const settingsSchema = z.object({
   defaultStrategy: providerStrategySchema.default(() => providerStrategySchema.parse({})),
   providerStrategies: z.record(z.string(), providerStrategySchema).default({}),
   quotaRefreshSec: z.number().int().min(30).max(3600).default(300),
+  // Tweaks (src/server/tweaks): applied to every upstream request.
+  tweaks: z
+    .object({
+      rtk: z.boolean().default(true),
+      caveman: z.boolean().default(false),
+      cavemanLevel: z.string().default("full"),
+      ponytail: z.boolean().default(false),
+      ponytailLevel: z.string().default("full"),
+      reaAllow: z.boolean().default(false),
+      customPrompt: z.boolean().default(false),
+      customPromptText: z.string().max(20000).default(""),
+    })
+    .default(() => ({ rtk: true, caveman: false, cavemanLevel: "full", ponytail: false, ponytailLevel: "full", reaAllow: false, customPrompt: false, customPromptText: "" })),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

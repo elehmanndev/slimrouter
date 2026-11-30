@@ -14,13 +14,14 @@ export interface UsageRecord {
   cost: number;
   durationMs: number;
   error?: string | null;
+  tweaks?: string | null; // tweaks applied to this request, e.g. "RTK:2 -38% CAVEMAN:full"
 }
 
 export function recordUsage(r: UsageRecord) {
   getDb()
     .prepare(
-      `INSERT INTO usage (ts, provider, model, requested_model, connection_id, api_key_id, endpoint, status, http_status, prompt_tokens, completion_tokens, cached_tokens, cache_creation_tokens, cost, duration_ms, error)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO usage (ts, provider, model, requested_model, connection_id, api_key_id, endpoint, status, http_status, prompt_tokens, completion_tokens, cached_tokens, cache_creation_tokens, cost, duration_ms, error, tweaks)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       nowIso(),
@@ -39,6 +40,7 @@ export function recordUsage(r: UsageRecord) {
       r.cost,
       r.durationMs,
       r.error ? r.error.slice(0, 500) : null,
+      r.tweaks ?? null,
     );
 }
 
@@ -84,7 +86,7 @@ export function usageSeries(range: string): { bucket: string; requests: number; 
 
 export function recentRequests(limit = 50) {
   return getDb()
-    .prepare(`SELECT id, ts, provider, model, requested_model, connection_id, api_key_id, endpoint, status, http_status, prompt_tokens, completion_tokens, cached_tokens, cost, duration_ms, error FROM usage ORDER BY id DESC LIMIT ?`)
+    .prepare(`SELECT id, ts, provider, model, requested_model, connection_id, api_key_id, endpoint, status, http_status, prompt_tokens, completion_tokens, cached_tokens, cost, duration_ms, error, tweaks FROM usage ORDER BY id DESC LIMIT ?`)
     .all(limit) as Record<string, unknown>[];
 }
 
