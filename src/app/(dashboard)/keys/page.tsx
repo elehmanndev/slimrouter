@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { usePoll } from "@/hooks/use-poll";
+import { ClaudeDesktopSetup } from "@/components/app/claude-desktop-setup";
 import { api } from "@/lib/api";
 import { fmtRelative } from "@/lib/format";
 
@@ -24,7 +25,7 @@ export default function KeysPage() {
   const [editingMcp, setEditingMcp] = useState<Key | null>(null);
   return (
     <>
-      <PageHeader title="API keys" subtitle="Clients authenticate to this gateway with these" actions={<Button size="sm" onClick={() => setCreating(true)}><Plus className="size-3.5" />New key</Button>} />
+      <PageHeader title="API keys" subtitle="Clients authenticate to this gateway with these" actions={<div className="flex items-center gap-2"><ClaudeDesktopSetup onKeyCreated={() => void keys.reload()} /><Button size="sm" onClick={() => setCreating(true)}><Plus className="size-3.5" />New key</Button></div>} />
       <div className="flex flex-col gap-4 p-4 md:p-6">
         {revealed ? (
           <div className="surface flex flex-col gap-2 border-primary/40 p-4">

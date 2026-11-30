@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { EmptyState, Meter } from "@/components/app/stat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ProviderLogo } from "@/components/app/provider-logo";
 import { usePoll } from "@/hooks/use-poll";
 import { fmtCountdown, fmtRelative } from "@/lib/format";
 import type { QuotaSnapshot } from "@/server/quota";
@@ -23,9 +24,12 @@ export default function QuotaPage() {
         {(data || []).map(({ connection: c, quota: q }) => (
           <section key={c.id} className="surface flex flex-col gap-3 p-4">
             <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{c.name}</p>
-                <p className="caption truncate">{c.provider}{q?.plan ? ` · ${q.plan}` : ""}{q ? ` · read ${fmtRelative(q.fetchedAt)}` : ""}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <ProviderLogo provider={c.provider} className="size-8" />
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{c.name}</p>
+                  <p className="caption truncate">{c.provider}{q?.plan ? ` · ${q.plan}` : ""}{q ? ` · read ${fmtRelative(q.fetchedAt)}` : ""}</p>
+                </div>
               </div>
               {!c.isActive ? <Badge variant="secondary">paused</Badge> : null}
             </div>

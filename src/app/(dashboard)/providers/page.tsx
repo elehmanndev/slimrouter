@@ -17,6 +17,7 @@ import { api } from "@/lib/api";
 import { fmtCountdown, fmtRelative } from "@/lib/format";
 import { isLocked, useNow } from "@/hooks/use-now";
 import type { QuotaSnapshot } from "@/server/quota";
+import { ProviderLogo } from "@/components/app/provider-logo";
 
 interface ProviderInfo {
   id: string;
@@ -74,9 +75,7 @@ export default function ProvidersPage() {
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {(providers.data || []).map((p) => (
               <button key={p.id} onClick={() => setAdding(p)} className="surface group flex items-center gap-3 p-3 text-left transition hover:border-primary/40 hover:bg-accent/40 active:scale-[0.99]">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white" style={{ background: p.color }}>
-                  {p.alias.slice(0, 2).toUpperCase()}
-                </span>
+                <ProviderLogo provider={p.id} fallback={p.alias} color={p.color} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{p.name}</span>
                   <span className="caption block">{p.auth === "oauth" ? "Sign in with subscription" : "Paste API key"}</span>
@@ -128,9 +127,7 @@ function ProviderGroup({ provider, providerId, list, strategy, defaults, onChang
   return (
     <section className="inset-group">
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-        <span className="flex size-7 items-center justify-center rounded-md text-xs font-semibold text-white" style={{ background: provider?.color || "#888" }}>
-          {(provider?.alias || providerId).slice(0, 2).toUpperCase()}
-        </span>
+        <ProviderLogo provider={providerId} fallback={provider?.alias} color={provider?.color} className="size-7 rounded-md" />
         <h2 className="text-sm font-semibold">{provider?.name || providerId}</h2>
         <span className="caption">{list.length} account{list.length === 1 ? "" : "s"}</span>
         {local ? (
