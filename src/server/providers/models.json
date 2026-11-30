@@ -1,0 +1,182 @@
+{
+  "claude": [
+    {
+      "id": "claude-fable-5-2",
+      "name": "Claude Fable 5.2"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5"
+    },
+    {
+      "id": "claude-opus-5",
+      "name": "Claude Opus 5"
+    },
+    {
+      "id": "claude-fable-5-1",
+      "name": "Claude Fable 5.1"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5"
+    },
+    {
+      "id": "claude-sonnet-5",
+      "name": "Claude Sonnet 5"
+    },
+    {
+      "id": "claude-haiku-4-5-20251001",
+      "name": "Claude Haiku 4.5"
+    }
+  ],
+  "codex": [
+    {
+      "id": "gpt-6.2-sol",
+      "name": "GPT 6.2 Sol"
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "name": "GPT 6.2 Astra"
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "name": "GPT 6.1 Sol"
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "name": "GPT 6.1 Terra"
+    },
+    {
+      "id": "gpt-6-astra",
+      "name": "GPT 6 Astra"
+    },
+    {
+      "id": "gpt-6-sol",
+      "name": "GPT 6 Sol"
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT 6 Luna"
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "name": "GPT 5.6 Sol"
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "name": "GPT 5.6 Terra"
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "name": "GPT 5.6 Luna"
+    }
+  ],
+  "antigravity": [
+    {
+      "id": "gemini-4-argon-high",
+      "name": "Gemini 4 Argon (High)",
+      "upstreamId": "gemini-4-argon-high(high)"
+    },
+    {
+      "id": "gemini-4-argon-medium",
+      "name": "Gemini 4 Argon (Medium)",
+      "upstreamId": "gemini-4-argon-medium(medium)"
+    },
+    {
+      "id": "gemini-3.8-flash-high",
+      "name": "Gemini 3.8 Flash (High)",
+      "upstreamId": "gemini-3.8-flash-high(high)"
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "upstreamId": "gemini-3.8-flash-medium(medium)"
+    },
+    {
+      "id": "gemini-3.1-pro-high",
+      "name": "Gemini 3.1 Pro (High)",
+      "upstreamId": "gemini-pro-agent"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5 (via Antigravity)",
+      "upstreamId": "claude-sonnet-5-5-high(high)"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5 (via Antigravity)",
+      "upstreamId": "claude-opus-5-5-high(high)"
+    }
+  ],
+  "gemini-cli": [
+    {
+      "id": "gemini-2.5-pro",
+      "name": "Gemini 2.5 Pro"
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "name": "Gemini 2.5 Flash"
+    },
+    {
+      "id": "gemini-3-flash-preview",
+      "name": "Gemini 3 Flash Preview"
+    }
+  ],
+  "anthropic": [
+    {
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5"
+    },
+    {
+      "id": "claude-haiku-4-5-20251001",
+      "name": "Claude Haiku 4.5"
+    }
+  ],
+  "openai": [
+    {
+      "id": "gpt-5.6",
+      "name": "GPT 5.6"
+    },
+    {
+      "id": "gpt-5.6-mini",
+      "name": "GPT 5.6 Mini"
+    }
+  ],
+  "gemini": [
+    {
+      "id": "gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash"
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "name": "Gemini 3.5 Flash"
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "name": "Gemini 2.5 Pro"
+    }
+  ],
+  "openrouter": [
+    {
+      "id": "openrouter/free",
+      "name": "OpenRouter Free"
+    },
+    {
+      "id": "deepseek/deepseek-chat",
+      "name": "DeepSeek Chat"
+    }
+  ],
+  "openai-compatible": []
+}

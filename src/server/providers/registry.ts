@@ -4,6 +4,8 @@
 export type WireFormat = "openai" | "openai-responses" | "claude" | "gemini";
 export type AuthKind = "oauth" | "apikey";
 
+import MODELS_JSON from "./models.json";
+
 export interface ModelDef {
   id: string;
   name: string;
@@ -43,6 +45,10 @@ export interface ProviderDef {
   quota?: "claude" | "codex" | "antigravity";
   customBaseUrl?: boolean;
 }
+
+// Model lists live in models.json so the daily sync workflow (scripts/sync-models.mjs) can add
+// new models from models.dev without touching code.
+const MODELS = MODELS_JSON as Record<string, ModelDef[]>;
 
 export const CLAUDE_CLI_VERSION = "2.1.280";
 export const CODEX_CLI_VERSION = "0.159.0";
@@ -114,14 +120,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
       localhostRedirect: true,
       refreshLeadMs: 4 * 60 * 60 * 1000,
     },
-    models: [
-      { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
-      { id: "claude-opus-5", name: "Claude Opus 5" },
-      { id: "claude-fable-5-1", name: "Claude Fable 5.1" },
-      { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
-      { id: "claude-sonnet-5", name: "Claude Sonnet 5" },
-      { id: "claude-haiku-4-5-20251001", name: "Claude Haiku 4.5" },
-    ],
+    models: MODELS["claude"] ?? [],
   },
   codex: {
     id: "codex",
@@ -156,16 +155,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
       refreshLeadMs: 10 * 60 * 1000,
       maxRefreshAgeMs: 8 * 24 * 60 * 60 * 1000,
     },
-    models: [
-      { id: "gpt-6.1-sol", name: "GPT 6.1 Sol" },
-      { id: "gpt-6.1-terra", name: "GPT 6.1 Terra" },
-      { id: "gpt-6-astra", name: "GPT 6 Astra" },
-      { id: "gpt-6-sol", name: "GPT 6 Sol" },
-      { id: "gpt-6-luna", name: "GPT 6 Luna" },
-      { id: "gpt-5.6-sol", name: "GPT 5.6 Sol" },
-      { id: "gpt-5.6-terra", name: "GPT 5.6 Terra" },
-      { id: "gpt-5.6-luna", name: "GPT 5.6 Luna" },
-    ],
+    models: MODELS["codex"] ?? [],
   },
   antigravity: {
     id: "antigravity",
@@ -193,15 +183,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
       tokenBody: "form",
       refreshLeadMs: 5 * 60 * 1000,
     },
-    models: [
-      { id: "gemini-4-argon-high", name: "Gemini 4 Argon (High)", upstreamId: "gemini-4-argon-high(high)" },
-      { id: "gemini-4-argon-medium", name: "Gemini 4 Argon (Medium)", upstreamId: "gemini-4-argon-medium(medium)" },
-      { id: "gemini-3.8-flash-high", name: "Gemini 3.8 Flash (High)", upstreamId: "gemini-3.8-flash-high(high)" },
-      { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", upstreamId: "gemini-3.8-flash-medium(medium)" },
-      { id: "gemini-3.1-pro-high", name: "Gemini 3.1 Pro (High)", upstreamId: "gemini-pro-agent" },
-      { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5 (via Antigravity)", upstreamId: "claude-sonnet-5-5-high(high)" },
-      { id: "claude-opus-5-5", name: "Claude Opus 5.5 (via Antigravity)", upstreamId: "claude-opus-5-5-high(high)" },
-    ],
+    models: MODELS["antigravity"] ?? [],
   },
   "gemini-cli": {
     id: "gemini-cli",
@@ -229,11 +211,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
       tokenBody: "form",
       refreshLeadMs: 5 * 60 * 1000,
     },
-    models: [
-      { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro" },
-      { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash" },
-      { id: "gemini-3-flash-preview", name: "Gemini 3 Flash Preview" },
-    ],
+    models: MODELS["gemini-cli"] ?? [],
   },
   anthropic: {
     id: "anthropic",
@@ -246,11 +224,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
     apiKeyUrl: "https://console.anthropic.com/settings/keys",
     apiKeyHeader: { header: "x-api-key", scheme: "raw" },
     headers: { "anthropic-version": "2023-06-01" },
-    models: [
-      { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
-      { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
-      { id: "claude-haiku-4-5-20251001", name: "Claude Haiku 4.5" },
-    ],
+    models: MODELS["anthropic"] ?? [],
   },
   openai: {
     id: "openai",
@@ -262,10 +236,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
     color: "#10A37F",
     apiKeyUrl: "https://platform.openai.com/api-keys",
     apiKeyHeader: { header: "authorization", scheme: "bearer" },
-    models: [
-      { id: "gpt-5.6", name: "GPT 5.6" },
-      { id: "gpt-5.6-mini", name: "GPT 5.6 Mini" },
-    ],
+    models: MODELS["openai"] ?? [],
   },
   gemini: {
     id: "gemini",
@@ -277,11 +248,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
     color: "#4285F4",
     apiKeyUrl: "https://aistudio.google.com/app/apikey",
     apiKeyHeader: { header: "x-goog-api-key", scheme: "raw" },
-    models: [
-      { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
-      { id: "gemini-3.5-flash", name: "Gemini 3.5 Flash" },
-      { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro" },
-    ],
+    models: MODELS["gemini"] ?? [],
   },
   openrouter: {
     id: "openrouter",
@@ -294,10 +261,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
     apiKeyUrl: "https://openrouter.ai/settings/keys",
     apiKeyHeader: { header: "authorization", scheme: "bearer" },
     headers: { "http-referer": "https://github.com/elehmanndev/slimrouter", "x-title": "slimrouter" },
-    models: [
-      { id: "openrouter/free", name: "OpenRouter Free" },
-      { id: "deepseek/deepseek-chat", name: "DeepSeek Chat" },
-    ],
+    models: MODELS["openrouter"] ?? [],
   },
   "openai-compatible": {
     id: "openai-compatible",
@@ -309,7 +273,7 @@ export const PROVIDERS: Record<string, ProviderDef> = {
     color: "#6B7280",
     apiKeyHeader: { header: "authorization", scheme: "bearer" },
     customBaseUrl: true,
-    models: [],
+    models: MODELS["openai-compatible"] ?? [],
   },
 };
 

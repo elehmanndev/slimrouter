@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Gauge, KeyRound, Layers, LogOut, Plug, Settings, Waypoints } from "lucide-react";
+import { Activity, Gauge, KeyRound, Layers, LogOut, Plug, Settings, Waypoints, ScrollText } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -25,6 +25,7 @@ const nav = [
   { href: "/keys", label: "API keys", icon: KeyRound },
   { href: "/usage", label: "Usage", icon: Activity },
   { href: "/quota", label: "Quota", icon: Waypoints },
+  { href: "/logs", label: "Logs", icon: ScrollText },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

@@ -1,5 +1,6 @@
 name: ci
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -60,9 +61,20 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node scripts/pack-local.mjs && cp dist/slimrouter-*.tgz dist/slimrouter.tgz
+      - name: version.json for the dashboards' update check
+        run: |
+          node -e '
+            const fs = require("fs");
+            const v = require("./package.json").version;
+            const log = fs.readFileSync("CHANGELOG.md", "utf8");
+            const sec = (log.split(/\n## /)[1] || "").split("\n").slice(1);
+            const notes = sec.filter((l) => l.startsWith("- ")).map((l) => l.slice(2).replace(/\*\*/g, "").replace(/`/g, "").split(". ")[0]).slice(0, 6);
+            fs.writeFileSync("dist/version.json", JSON.stringify({ version: v, date: new Date().toISOString(), notes }, null, 2));
+          '
+          cat dist/version.json
       - name: Publish to the latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build" --notes "Rolling build of main. Install: npm install -g https://github.com/${{ github.repository }}/releases/latest/download/slimrouter.tgz" --latest
-          gh release upload latest dist/slimrouter.tgz --clobber
+          gh release upload latest dist/slimrouter.tgz dist/version.json --clobber

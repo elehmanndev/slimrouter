@@ -80,7 +80,7 @@ async function start(o) {
   const child = spawn(process.execPath, [path.join(appDir, "server.js")], {
     cwd: appDir,
     stdio: "inherit",
-    env: { ...process.env, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", PORT: port, HOSTNAME: host, DATA_DIR: data, SLIMROUTER_LOCAL: "1" },
+    env: { ...process.env, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", PORT: port, HOSTNAME: host, DATA_DIR: data, SLIMROUTER_LOCAL: "1", SLIMROUTER_BIN: fileURLToPath(import.meta.url) },
   });
   console.log(`slimrouter ${pkg.version} on ${url}  (data: ${data})`);
   if (!o["no-open"] && !process.env.SLIMROUTER_SERVICE) setTimeout(() => openBrowser(url), 1500);
@@ -88,6 +88,52 @@ async function start(o) {
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
   child.on("exit", (code) => process.exit(code ?? 0));
+}
+
+const RELEASE = process.env.SLIMROUTER_RELEASE || "https://github.com/elehmanndev/slimrouter/releases/latest/download/slimrouter.tgz";
+
+/** Which way this computer starts slimrouter at login, if any. */
+function serviceKind() {
+  if (process.platform === "darwin") return existsSync(path.join(os.homedir(), "Library", "LaunchAgents", "dev.slimrouter.plist")) ? "launchd" : null;
+  if (process.platform === "win32") {
+    try { execFileSync("schtasks", ["/Query", "/TN", "slimrouter"], { stdio: "ignore" }); return "schtasks"; } catch { return null; }
+  }
+  try { execFileSync("systemctl", ["--user", "is-enabled", "slimrouter"], { stdio: "ignore" }); return "systemd"; } catch { return null; }
+}
+
+/**
+ * Install the newest release over this one and restart slimrouter. The dashboard's Update button
+ * runs this detached, passing the server's pid and port so it can stop and restart it.
+ */
+async function update(o) {
+  // npm next to the running node first (a service may run a node whose bin dir is not on PATH),
+  // then whatever npm is on PATH.
+  const sibling = path.join(path.dirname(process.execPath), process.platform === "win32" ? "npm.cmd" : "npm");
+  const npm = existsSync(sibling) ? sibling : process.platform === "win32" ? "npm.cmd" : "npm";
+  // Install into the prefix this copy lives in, whatever npm is first on PATH: a user-level install
+  // stays user-level and never needs sudo. Layout: <prefix>/lib/node_modules/slimrouter (Windows:
+  // <prefix>/node_modules/slimrouter).
+  const prefix = process.platform === "win32" ? path.resolve(root, "..", "..") : path.resolve(root, "..", "..", "..");
+  console.log(`Updating slimrouter ${pkg.version} from ${RELEASE} into ${prefix}`);
+  try {
+    execFileSync(npm, ["install", "-g", "--prefix", prefix, RELEASE], { stdio: "inherit", shell: process.platform === "win32" });
+  } catch (e) {
+    console.error(`npm install failed: ${e.message}`);
+    process.exit(1);
+  }
+  const kind = serviceKind();
+  if (kind === "systemd") execFileSync("systemctl", ["--user", "restart", "slimrouter"], { stdio: "inherit" });
+  else if (kind === "launchd") {
+    execFileSync("launchctl", ["kickstart", "-k", `gui/${process.getuid()}/dev.slimrouter`], { stdio: "inherit" });
+  } else {
+    // No service: stop the running server and start the new one detached on the same port.
+    const pid = Number(o.pid);
+    if (pid) { try { process.kill(pid, "SIGTERM"); } catch { /* already gone */ } }
+    await new Promise((r) => setTimeout(r, 2000));
+    // Same path as this file: npm replaced it in place.
+    spawn(process.execPath, [fileURLToPath(import.meta.url), "start", "--no-open", "--port", String(o.port || 20128)], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+  }
+  console.log("slimrouter updated and restarted.");
 }
 
 async function claudeDesktop(o) {
@@ -186,6 +232,8 @@ else if (o.help || cmd === "help") {
       Open the dashboard.
   slimrouter claude-desktop --key sk-slim-... [--url http://127.0.0.1:20128] [--no-restart]
       Point Claude Desktop (third-party inference, gateway mode) at slimrouter.
+  slimrouter update
+      Install the newest release and restart slimrouter (the dashboard's Update button runs this).
   slimrouter service install|uninstall [--port 20128]
       Start slimrouter at login.
 
@@ -194,6 +242,7 @@ Data: ${dataDir()}`);
 else if (cmd === "open") openBrowser(`http://127.0.0.1:${o.port || 20128}`);
 else if (cmd === "claude-desktop") await claudeDesktop(o);
 else if (cmd === "service") service(o);
+else if (cmd === "update") await update(o);
 else {
   console.error(`Unknown command ${cmd}. Try slimrouter help.`);
   process.exit(1);

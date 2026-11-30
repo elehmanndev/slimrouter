@@ -66,6 +66,15 @@ CREATE TABLE IF NOT EXISTS quota_snapshots (
   data TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL,
+  level TEXT NOT NULL,
+  source TEXT NOT NULL,
+  message TEXT NOT NULL,
+  connection_id TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_events_ts ON events(id DESC);
 `;
 
 // Columns added after a table first shipped. ALTER only when missing, so old databases upgrade in place.

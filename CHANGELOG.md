@@ -1,11 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-11-30)
 
-- **MCP gateway.** slimrouter now distributes MCP servers as well as models. Remote servers (Streamable HTTP) and local ones (stdio commands) are added on the new MCP servers page, or imported from an mcphub `mcp_settings.json` with their names, env, headers and per-tool switches. Clients connect to `/mcp` (every server the key may reach, tools named `<server>__<tool>`) or `/mcp/<name>` (one server, original tool names, a drop-in for an mcphub URL). Each upstream runs once and is shared by every session; stdio children get a clean environment plus the image caches. Calls are logged per server and key, without arguments or results.
-- **MCP access per key.** Client keys gain an MCP list next to the model list: none (the default, so existing keys stay model-only), chosen servers, or all. Edit it from API keys, MCP access.
-- **OAuth for claude.ai and Claude Desktop.** `/mcp` answers 401 with RFC 9728 resource metadata, and slimrouter is its own authorization server: discovery, dynamic client registration (public clients, https or loopback redirects), authorization code with PKCE S256 and rotating refresh tokens. The consent page sits behind the dashboard login and binds the connector to one client key, existing or created on the spot, so a connector gets exactly that key's MCP access. Set `PUBLIC_URL` when slimrouter runs behind a proxy.
-- The image is now Debian slim with the launchers stdio MCP servers use: node and npx, python3 with uv and uvx, git, setpriv, tini and the shared libraries a headless Chromium needs. Caches live under `/data/cache`.
+- **Run on your own computer.** `npm install -g https://github.com/elehmanndev/slimrouter/releases/latest/download/slimrouter.tgz`, then `slimrouter` (dashboard on 127.0.0.1:20128) and `slimrouter service install` to start at login (launchd, systemd --user or a Windows logon task).
+- **Set up Claude Desktop** button on API keys: writes Claude Desktop's third-party gateway configuration and restarts the app.
+- **New models without hand edits.** A daily GitHub workflow adds new models from models.dev, bumps the version and publishes it. Dashboards show "slimrouter x.y.z is available" with an **Update now** button (local installs) that installs the release and restarts slimrouter. The check reads the release once a day.
+- **Logs page.** Requests (model, account, key, tokens, value, time, status and the upstream error) and events (token refreshes, quota guard taking an account out and back in, sign-ins, updates), with an errors-only filter and search. Events are kept 30 days.
+- Provider logos (LobeHub Icons, MIT).
+- The MCP gateway is out of the main line for now (parked on `parked/mcp-gateway`); the image is Debian slim with tini only.
+- New models: Claude Fable 5.2, Claude Haiku 5.5, GPT 6.2 Sol, GPT 6.2 Astra.
+
+## 0.1.0
+
+
 - Claude accounts can be added from a `claude setup-token`: Providers, Connect Claude Code, "Paste a setup token instead". The token lasts a year and has no refresh token, so nothing can expire in between. It is checked with one 1-token request before it is saved; pasting again under the same name replaces it. The Providers page warns 30 days before it expires and when Anthropic revokes it.
 - Usage for setup-token accounts comes from the `anthropic-ratelimit-unified-*` headers of a 1-output-token Haiku request, because the usage endpoint needs a scope a setup token does not have. A 429 with status "rejected" counts as a spent window.
 - New read-only `GET /v1/usage` for any client key: every subscription account with its windows, whether the quota guard would skip it now and why, plus the last 24 hours of requests, tokens and cost. No tokens, emails or management rights. Meant for Paseo's Usage modal.
