@@ -49,7 +49,17 @@ function openBrowser(url) {
   }
 }
 
-function start(o) {
+/** Is a slimrouter already answering on this address? Its health endpoint answers 200 or 401. */
+async function running(url) {
+  try {
+    const r = await fetch(`${url}/api/admin/session`, { signal: AbortSignal.timeout(1500) });
+    return r.status === 200 || r.status === 401;
+  } catch {
+    return false;
+  }
+}
+
+async function start(o) {
   const port = String(o.port || process.env.PORT || 20128);
   // Loopback by default: Claude Desktop accepts plain http only on 127.0.0.1, and nothing else on
   // the network should reach the gateway's tokens. --host 0.0.0.0 shares it on the LAN.
@@ -61,6 +71,12 @@ function start(o) {
     process.exit(1);
   }
   const url = `http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${port}`;
+  // Already running (usually the login service): just open the dashboard instead of failing on the port.
+  if (await running(url)) {
+    console.log(`slimrouter is already running on ${url}. Opening the dashboard.`);
+    if (!o["no-open"]) openBrowser(url);
+    return;
+  }
   const child = spawn(process.execPath, [path.join(appDir, "server.js")], {
     cwd: appDir,
     stdio: "inherit",
@@ -164,14 +180,18 @@ else if (o.help || cmd === "help") {
   console.log(`slimrouter ${pkg.version}
 
   slimrouter [start] [--port 20128] [--host 127.0.0.1] [--no-open]
-      Run the gateway and open the dashboard. Connect accounts there; the quota guard is on by default.
+      Run the gateway and open the dashboard (or just open it, if slimrouter already runs).
+      Connect accounts there; the quota guard is on by default.
+  slimrouter open
+      Open the dashboard.
   slimrouter claude-desktop --key sk-slim-... [--url http://127.0.0.1:20128] [--no-restart]
       Point Claude Desktop (third-party inference, gateway mode) at slimrouter.
   slimrouter service install|uninstall [--port 20128]
       Start slimrouter at login.
 
 Data: ${dataDir()}`);
-} else if (cmd === "start") start(o);
+} else if (cmd === "start") await start(o);
+else if (cmd === "open") openBrowser(`http://127.0.0.1:${o.port || 20128}`);
 else if (cmd === "claude-desktop") await claudeDesktop(o);
 else if (cmd === "service") service(o);
 else {
