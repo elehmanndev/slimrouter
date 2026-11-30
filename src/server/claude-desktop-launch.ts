@@ -25,7 +25,11 @@ export async function restartClaudeDesktop(): Promise<{ ok: boolean; message: st
     }
     await run("pkill", ["-f", "/claude-desktop/claude-desktop"]).catch(() => undefined);
     await sleep(2500);
-    spawn("claude-desktop", [], { detached: true, stdio: "ignore" }).unref();
+    // Under the systemd user service a plain child would live in slimrouter's cgroup and be
+    // killed whenever slimrouter restarts, so start it as its own transient unit.
+    await run("systemd-run", ["--user", "--collect", "--quiet", "claude-desktop"]).catch(() => {
+      spawn("claude-desktop", [], { detached: true, stdio: "ignore" }).unref();
+    });
     return { ok: true, message: "Claude Desktop restarted" };
   } catch (e) {
     return { ok: false, message: `Restart Claude Desktop yourself (${(e as Error).message})` };
