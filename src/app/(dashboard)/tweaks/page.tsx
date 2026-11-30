@@ -27,7 +27,7 @@ const PONYTAIL = [
 
 function Source({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-xs font-normal text-primary hover:underline">
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-[11px] font-normal uppercase tracking-[0.08em] text-muted-foreground hover:text-primary">
       {children}
       <ExternalLink className="size-3" />
     </a>
@@ -52,12 +52,12 @@ function Row({ title, source, desc, checked, onChange, children }: { title: stri
 function Levels({ levels, value, onChange }: { levels: typeof CAVEMAN; value: string; onChange: (id: string) => void }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="well flex w-fit flex-wrap gap-1 rounded-full bg-muted p-1">
         {levels.map((l) => (
           <button
             key={l.id}
             onClick={() => onChange(l.id)}
-            className={`rounded-md border px-2.5 py-1 text-xs transition ${value === l.id ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent"}`}
+            className={`rounded-full px-3 py-1 text-xs transition ${value === l.id ? "knob bg-card font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {l.label}
           </button>
@@ -135,7 +135,7 @@ export default function TweaksPage() {
           >
             <div className="flex flex-col gap-2">
               <textarea
-                className="min-h-24 w-full rounded-lg border bg-transparent p-2 text-sm"
+                className="well min-h-24 w-full rounded-xl border-0 bg-muted/60 p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 placeholder="e.g. Prefer editing existing files over creating new ones."
                 value={prompt}
                 onChange={(e) => setDraftPrompt(e.target.value)}

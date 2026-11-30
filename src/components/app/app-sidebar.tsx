@@ -39,12 +39,12 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Waypoints className="size-4" />
+              <div className="knob flex size-8 items-center justify-center rounded-full bg-primary">
+                <span className="size-2 rounded-full bg-primary-foreground" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate font-semibold tracking-tight">slimrouter</span>
-                <span className="truncate text-xs text-muted-foreground">AI gateway</span>
+                <span className="truncate text-[17px] font-bold tracking-[-0.03em]">slimrouter<span className="text-primary">.</span></span>
+                <span className="truncate text-[11px] uppercase tracking-[0.12em] text-muted-foreground">AI gateway</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -52,16 +52,17 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Gateway</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.14em]">Gateway</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {nav.map((item) => {
                 const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton isActive={active} tooltip={item.label} render={<Link href={item.href} />}>
-                      <item.icon />
+                    <SidebarMenuButton isActive={active} tooltip={item.label} className="rounded-full data-active:bg-card data-active:font-semibold data-active:knob" render={<Link href={item.href} />}>
+                      <item.icon className={active ? "text-primary" : undefined} />
                       <span>{item.label}</span>
+                      {active ? <span className="led ml-auto group-data-[collapsible=icon]:hidden" /> : null}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
