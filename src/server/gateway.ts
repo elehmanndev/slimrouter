@@ -14,6 +14,14 @@ import type { ChatChunk, ChatRequest, Usage } from "./translate/types";
 import type { Connection } from "./connections";
 import { recordUsage } from "./usage";
 import { costOf } from "./pricing";
+import { applyTweaks, type TweakResult } from "./tweaks";
+import { getSettings } from "./settings";
+
+/** Apply the enabled tweaks to the final body, unless the client opted out for this request. */
+function tweakSpec(spec: UpstreamSpec, headers: Headers): TweakResult {
+  const bypass = [headers.get("x-slimrouter-tweaks"), headers.get("x-9router-token-saver")].some((v) => v?.toLowerCase() === "off");
+  return applyTweaks(spec.body, spec.decode, getSettings().tweaks, bypass);
+}
 
 export interface ResolvedTarget {
   provider: ProviderDef;
@@ -103,11 +111,13 @@ async function executeTarget(target: ResolvedTarget, opts: ExecuteOptions): Prom
     const conn = await ensureFresh(sel.connection);
     const started = Date.now();
     const spec = buildUpstream(target.provider, conn, { ...opts.req, model: target.model }, opts.rawClaude, opts.clientHeaders);
+    const tweaks = tweakSpec(spec, opts.clientHeaders);
     let res = await fetch(spec.url, { method: "POST", headers: spec.headers, body: JSON.stringify(spec.body), signal: opts.signal });
     if ((res.status === 401 || res.status === 403) && conn.authType === "oauth" && conn.data.refreshToken) {
       const refreshed = await refreshConnection(conn);
       if (refreshed) {
         const retrySpec = buildUpstream(target.provider, { ...conn, data: refreshed }, { ...opts.req, model: target.model }, opts.rawClaude, opts.clientHeaders);
+        tweakSpec(retrySpec, opts.clientHeaders);
         res = await fetch(retrySpec.url, { method: "POST", headers: retrySpec.headers, body: JSON.stringify(retrySpec.body), signal: opts.signal });
       }
     }
@@ -118,7 +128,7 @@ async function executeTarget(target: ResolvedTarget, opts: ExecuteOptions): Prom
       const message = extractErrorMessage(text) || res.statusText || `HTTP ${res.status}`;
       const resetMs = upstreamResetMs(res, text);
       const verdict = markFailure(conn, target.model, res.status, message, resetMs);
-      recordUsage({ provider: target.provider.id, model: target.model, requestedModel: opts.requestedModel, connectionId: conn.id, apiKeyId: opts.apiKeyId, endpoint: opts.endpoint, status: "error", httpStatus: res.status, usage: null, cost: 0, durationMs: Date.now() - started, error: message });
+      recordUsage({ provider: target.provider.id, model: target.model, requestedModel: opts.requestedModel, connectionId: conn.id, apiKeyId: opts.apiKeyId, endpoint: opts.endpoint, status: "error", httpStatus: res.status, usage: null, cost: 0, durationMs: Date.now() - started, error: message, tweaks: tweaks.applied.join(" ") || null });
       last = { status: res.status, message };
       if (verdict.requestScoped) throw new GatewayError(res.status, message);
       exclude.add(conn.id);
@@ -127,7 +137,7 @@ async function executeTarget(target: ResolvedTarget, opts: ExecuteOptions): Prom
     const chunks = decodeStream(res, spec, target.model, {
       onDone: (usage, error) => {
         if (!error) markSuccess(conn, target.model);
-        recordUsage({ provider: target.provider.id, model: target.model, requestedModel: opts.requestedModel, connectionId: conn.id, apiKeyId: opts.apiKeyId, endpoint: opts.endpoint, status: error ? "error" : "ok", httpStatus: 200, usage, cost: costOf(target.model, usage), durationMs: Date.now() - started, error });
+        recordUsage({ provider: target.provider.id, model: target.model, requestedModel: opts.requestedModel, connectionId: conn.id, apiKeyId: opts.apiKeyId, endpoint: opts.endpoint, status: error ? "error" : "ok", httpStatus: 200, usage, cost: costOf(target.model, usage), durationMs: Date.now() - started, error, tweaks: tweaks.applied.join(" ") || null });
       },
     });
     return { provider: target.provider, model: target.model, connection: conn, chunks, toolNameMap: spec.toolNameMap };
