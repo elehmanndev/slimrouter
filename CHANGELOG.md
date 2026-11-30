@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (2026-11-30)
+
+- **New look, after Dieter Rams and Braun.** Warm off-white panels that sit slightly raised, one orange accent, Outfit for type. Switches are rockers with an orange "I" when on, tabs and level pickers are recessed wells with a raised selection, inputs are recessed, the active page has Braun's orange status dot. Light and dark.
+
 ## 0.3.1 (2026-11-30)
 
 - New tweak **Reverse API engineer**: like REA allow it swaps Claude Code's security-policy paragraph, with guidance to reverse engineer a website's private HTTP API into a typed client using [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer). Off by default; logged as `RAE`.
