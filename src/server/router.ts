@@ -1,6 +1,18 @@
 import { listConnections, patchConnectionData, type Connection } from "./connections";
 import { strategyFor } from "./settings";
 import { fetchQuota, guardWindows, readSnapshot } from "./quota";
+import { logEvent } from "./events";
+
+// Last guard verdict per account, so the Logs page gets one line when an account is taken out
+// of rotation or comes back, not one per request.
+const guardState = new Map<string, boolean>();
+function noteGuard(c: Connection, blocked: boolean, reason: string, until: string | null) {
+  if (guardState.get(c.id) === blocked) return;
+  const first = !guardState.has(c.id);
+  guardState.set(c.id, blocked);
+  if (blocked) logEvent("warn", "quota-guard", `${c.provider} ${c.name}: out of rotation, ${reason}${until ? `, back at ${until}` : ""}`, c.id);
+  else if (!first) logEvent("info", "quota-guard", `${c.provider} ${c.name}: back in rotation`, c.id);
+}
 import { getProvider } from "./providers/registry";
 
 export interface SelectResult {
@@ -60,6 +72,7 @@ function quotaBlocked(c: Connection, model: string | null): { blocked: boolean; 
     return null;
   };
   const hit = check(session, strat.minRemainingSessionPercent, "5h") || check(weekly, strat.minRemainingWeeklyPercent, "weekly");
+  noteGuard(c, !!hit, hit?.reason || "", hit?.until ?? null);
   return hit ? { blocked: true, ...hit } : { blocked: false, until: null, reason: "" };
 }
 

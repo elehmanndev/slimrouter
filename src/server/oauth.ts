@@ -1,6 +1,7 @@
 import { getProvider, type ProviderDef, CLOUD_CODE_LOAD, CLOUD_CODE_ONBOARD, ANTIGRAVITY_USER_AGENT } from "./providers/registry";
 import { generatePkce, decodeJwtPayload } from "./pkce";
 import { createConnection, patchConnectionData, type Connection, type ConnectionData } from "./connections";
+import { logEvent } from "./events";
 
 interface PendingAuth {
   provider: string;
@@ -35,9 +36,11 @@ export async function completeAndRecord(input: { code: string; state?: string | 
   const stateHint = input.state || (input.code.includes("#") ? input.code.split("#")[1] : "");
   try {
     const c = await completeOAuth(input);
+    logEvent("info", "accounts", `${c.provider} ${c.name}: signed in`, c.id);
     if (stateHint) outcomes.set(stateHint, { status: "done", connectionId: c.id, name: c.name, at: Date.now() });
     return c;
   } catch (e) {
+    logEvent("error", "accounts", `sign-in failed: ${(e as Error).message}`);
     if (stateHint) outcomes.set(stateHint, { status: "error", message: (e as Error).message, at: Date.now() });
     throw e;
   }
@@ -295,6 +298,7 @@ export async function refreshConnection(c: Connection): Promise<ConnectionData |
         lastErrorAt: new Date().toISOString(),
         ...(permanent ? { reauthRequired: true } : {}),
       });
+      if (permanent) logEvent("error", "accounts", `${c.provider} ${c.name}: the provider rejected the refresh token, sign in again`, c.id);
       return null;
     }
     const t = (await res.json()) as TokenResponse;

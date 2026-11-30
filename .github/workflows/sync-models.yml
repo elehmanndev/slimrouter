@@ -1,0 +1,51 @@
+name: sync-models
+# Once a day: add newly released models from models.dev, bump the patch version and push to main.
+# The push runs ci.yml, which publishes the image and the local package with a new version.json,
+# and every slimrouter dashboard then shows "slimrouter x.y.z is available" with an Update button.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: sync
+        run: |
+          added="$(node scripts/sync-models.mjs)"
+          echo "$added"
+          {
+            echo "added<<EOF"
+            echo "$added"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Bump, commit and push
+        if: steps.sync.outputs.added != ''
+        env:
+          ADDED: ${{ steps.sync.outputs.added }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm version patch --no-git-tag-version >/dev/null
+          v="$(node -p 'require("./package.json").version')"
+          node -e '
+            const fs = require("fs");
+            const added = process.env.ADDED.trim().split("\n").filter(Boolean).map((l) => "- " + l);
+            const head = `## ${process.argv[1]} (${new Date().toISOString().slice(0, 10)})\n\nNew models:\n${added.join("\n")}\n\n`;
+            const cur = fs.existsSync("CHANGELOG.md") ? fs.readFileSync("CHANGELOG.md", "utf8") : "# Changelog\n\n";
+            const i = cur.indexOf("\n## ");
+            fs.writeFileSync("CHANGELOG.md", i < 0 ? cur + head : cur.slice(0, i + 1) + head + cur.slice(i + 1));
+          ' "$v"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/server/providers/models.json package.json package-lock.json CHANGELOG.md
+          git commit -m "feat(models): add new models (v$v)" -m "$ADDED"
+          git push
+          # A push made with GITHUB_TOKEN does not trigger other workflows, so start CI by hand.
+          gh workflow run ci.yml --ref main

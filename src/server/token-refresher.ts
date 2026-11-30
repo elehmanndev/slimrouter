@@ -1,6 +1,7 @@
 import { listConnections, type Connection } from "./connections";
 import { getProvider } from "./providers/registry";
 import { refreshConnection } from "./oauth";
+import { logEvent } from "./events";
 
 /**
  * Background OAuth refresh, independent of traffic. A refresh token that is
@@ -50,15 +51,17 @@ export async function runRefreshTick(deps: {
     for (let i = 0; i < due.length; i++) {
       const c = due[i];
       try {
-        if (await refresh(c)) done++;
-        else console.warn(`[token-refresher] ${c.provider} ${c.name}: refresh failed, see the connection error`);
+        if (await refresh(c)) {
+          done++;
+          logEvent("info", "token-refresh", `${c.provider} ${c.name}: token refreshed`, c.id);
+        } else logEvent("warn", "token-refresh", `${c.provider} ${c.name}: refresh failed, see the account's error`, c.id);
       } catch (e) {
-        console.warn(`[token-refresher] ${c.provider} ${c.name}: ${(e as Error).message}`);
+        logEvent("error", "token-refresh", `${c.provider} ${c.name}: ${(e as Error).message}`, c.id);
       }
       if (i < due.length - 1) await sleep(GOOGLE.has(c.provider) ? GOOGLE_PAUSE_MS + Math.floor(Math.random() * 4000) : PAUSE_MS);
     }
   } catch (e) {
-    console.warn(`[token-refresher] tick failed: ${(e as Error).message}`);
+    logEvent("error", "token-refresh", `tick failed: ${(e as Error).message}`);
   } finally {
     running = false;
   }
