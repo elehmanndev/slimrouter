@@ -35,6 +35,10 @@
   ],
   "codex": [
     {
+      "id": "gpt-6.3-astra",
+      "name": "GPT 6.3 Astra"
+    },
+    {
       "id": "gpt-6.2-sol",
       "name": "GPT 6.2 Sol"
     },

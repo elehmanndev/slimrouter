@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (2026-12-11)
+
+New models:
+- codex: gpt-6.3-astra (GPT 6.3 Astra)
+
 ## 0.4.0 (2026-11-30)
 
 - **New look, after Dieter Rams and Braun.** Warm off-white panels that sit slightly raised, one orange accent, Outfit for type. Switches are rockers with an orange "I" when on, tabs and level pickers are recessed wells with a raised selection, inputs are recessed, the active page has Braun's orange status dot. Light and dark.
