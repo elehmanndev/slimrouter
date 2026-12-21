@@ -22,6 +22,15 @@ export const settingsSchema = z.object({
   defaultStrategy: providerStrategySchema.default(() => providerStrategySchema.parse({})),
   providerStrategies: z.record(z.string(), providerStrategySchema).default({}),
   quotaRefreshSec: z.number().int().min(30).max(3600).default(300),
+  // Streams: an upstream that answers 200 but sends no content (text, thinking or a tool call)
+  // within firstContentTimeoutSec, or ends without any, is skipped for the next account or combo
+  // member before the client sees anything. keepaliveSec sends SSE comments during long silences.
+  streams: z
+    .object({
+      firstContentTimeoutSec: z.number().int().min(5).max(600).default(120),
+      keepaliveSec: z.number().int().min(0).max(300).default(15),
+    })
+    .default(() => ({ firstContentTimeoutSec: 120, keepaliveSec: 15 })),
   // Tweaks (src/server/tweaks): applied to every upstream request.
   tweaks: z
     .object({

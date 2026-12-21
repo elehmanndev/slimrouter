@@ -16,6 +16,7 @@ import { recordUsage } from "./usage";
 import { costOf } from "./pricing";
 import { applyTweaks, type TweakResult } from "./tweaks";
 import { getSettings } from "./settings";
+import { hasContent, primeStream } from "./stream-guard";
 
 /** Apply the enabled tweaks to the final body, unless the client opted out for this request. */
 function tweakSpec(spec: UpstreamSpec, headers: Headers): TweakResult {
@@ -112,13 +113,15 @@ async function executeTarget(target: ResolvedTarget, opts: ExecuteOptions): Prom
     const started = Date.now();
     const spec = buildUpstream(target.provider, conn, { ...opts.req, model: target.model }, opts.rawClaude, opts.clientHeaders);
     const tweaks = tweakSpec(spec, opts.clientHeaders);
-    let res = await fetch(spec.url, { method: "POST", headers: spec.headers, body: JSON.stringify(spec.body), signal: opts.signal });
+    const attempt = new AbortController();
+    const signal = opts.signal ? AbortSignal.any([opts.signal, attempt.signal]) : attempt.signal;
+    let res = await fetch(spec.url, { method: "POST", headers: spec.headers, body: JSON.stringify(spec.body), signal });
     if ((res.status === 401 || res.status === 403) && conn.authType === "oauth" && conn.data.refreshToken) {
       const refreshed = await refreshConnection(conn);
       if (refreshed) {
         const retrySpec = buildUpstream(target.provider, { ...conn, data: refreshed }, { ...opts.req, model: target.model }, opts.rawClaude, opts.clientHeaders);
         tweakSpec(retrySpec, opts.clientHeaders);
-        res = await fetch(retrySpec.url, { method: "POST", headers: retrySpec.headers, body: JSON.stringify(retrySpec.body), signal: opts.signal });
+        res = await fetch(retrySpec.url, { method: "POST", headers: retrySpec.headers, body: JSON.stringify(retrySpec.body), signal });
       }
     }
     if (!res.ok) {
@@ -140,7 +143,17 @@ async function executeTarget(target: ResolvedTarget, opts: ExecuteOptions): Prom
         recordUsage({ provider: target.provider.id, model: target.model, requestedModel: opts.requestedModel, connectionId: conn.id, apiKeyId: opts.apiKeyId, endpoint: opts.endpoint, status: error ? "error" : "ok", httpStatus: 200, usage, cost: costOf(target.model, usage), durationMs: Date.now() - started, error, tweaks: tweaks.applied.join(" ") || null });
       },
     });
-    return { provider: target.provider, model: target.model, connection: conn, chunks, toolNameMap: spec.toolNameMap };
+    // Empty or stalled answers fail over to the next account before the client sees anything.
+    // No cooldown: when the request itself makes a model answer empty, benching every account would
+    // take the whole provider down for other clients.
+    const primed = await primeStream(chunks, getSettings().streams.firstContentTimeoutSec * 1000, (reason) => attempt.abort(reason));
+    if (!primed.ok) {
+      if (opts.signal?.aborted) throw new GatewayError(499, "Client closed the request");
+      last = { status: 502, message: primed.reason };
+      exclude.add(conn.id);
+      continue;
+    }
+    return { provider: target.provider, model: target.model, connection: conn, chunks: primed.chunks, toolNameMap: spec.toolNameMap };
   }
   throw new GatewayError(503, `[${target.provider.alias}/${target.model}] ${last?.message || "all accounts failed"}`);
 }
@@ -181,8 +194,12 @@ function upstreamResetMs(res: Response, text: string): number | null {
 async function* decodeStream(res: Response, spec: UpstreamSpec, model: string, hooks: { onDone: (usage: Usage | null, error: string | null) => void }): AsyncGenerator<ChatChunk> {
   let usage: Usage | null = null;
   let error: string | null = null;
+  let sawContent = false;
   const track = (chunks: ChatChunk[]) => {
-    for (const c of chunks) if (c.usage) usage = c.usage;
+    for (const c of chunks) {
+      if (c.usage) usage = c.usage;
+      if (hasContent(c)) sawContent = true;
+    }
     return chunks;
   };
   try {
@@ -224,6 +241,7 @@ async function* decodeStream(res: Response, spec: UpstreamSpec, model: string, h
     error = (e as Error).message;
     throw e;
   } finally {
+    if (!error && !sawContent && !((usage as Usage | null)?.completion_tokens ?? 0)) error = "empty response";
     hooks.onDone(usage, error);
   }
 }
