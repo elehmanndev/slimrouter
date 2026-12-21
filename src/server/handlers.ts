@@ -136,7 +136,21 @@ export async function handleChat(req: Request, format: ClientFormat) {
   const responsesState = newResponsesEncodeState(modelForClient);
   const readable = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (s: string) => controller.enqueue(encoder.encode(s));
+      let lastSend = Date.now();
+      const send = (s: string) => {
+        lastSend = Date.now();
+        controller.enqueue(encoder.encode(s));
+      };
+      // SSE comments keep proxies and tunnels (Cloudflare closes after ~100 s idle) from cutting long silences.
+      const keepaliveMs = getSettings().streams.keepaliveSec * 1000;
+      const keepalive = keepaliveMs > 0 ? setInterval(() => {
+        if (Date.now() - lastSend < keepaliveMs) return;
+        try {
+          send(": keep-alive\n\n");
+        } catch {
+          // the client went away; the stream loop ends on its own
+        }
+      }, 1000) : null;
       try {
         for await (const raw of chunks) {
           const c = decloak({ ...raw, model: modelForClient }, toolNameMap);
@@ -155,6 +169,7 @@ export async function handleChat(req: Request, format: ClientFormat) {
         else if (format === "responses") send(sseLine({ type: "error", error: { message } }, "error"));
         else send(sseLine({ error: { message, type: "api_error" } }));
       } finally {
+        if (keepalive) clearInterval(keepalive);
         controller.close();
       }
     },
