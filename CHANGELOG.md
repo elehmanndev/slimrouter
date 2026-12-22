@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 (2026-12-22)
+
+New models:
+- claude: claude-sonnet-5-6 (Claude Sonnet 5.6)
+- claude: claude-opus-5-6 (Claude Opus 5.6)
+- anthropic: claude-sonnet-5-6 (Claude Sonnet 5.6)
+- anthropic: claude-opus-5-6 (Claude Opus 5.6)
+
 ## 0.5.0 (2026-12-21)
 
 - **Empty and stalled answers fail over.** An upstream that answers 200 but sends no content (text, thinking or a tool call) is now skipped for the next account, then the next combo member, before the client sees a byte. That covers a stream that ends empty, one that breaks before any content, and one that stays silent past `streams.firstContentTimeoutSec` (default 120 s; the upstream request is cancelled). An empty answer is logged as an error and does not bench the account, so a request that makes every account answer empty cannot take a provider down for other clients. Idea from CLIProxyAPI.
